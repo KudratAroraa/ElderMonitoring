@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>ElderCare Monitoring Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f9fb;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    h1 {
+      background: #2a6592;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+    .cards {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin: 20px;
+    }
+    .card {
+      width: 250px;
+      margin: 15px;
+      padding: 20px;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      margin: 10px auto;
+      background: grey;
+      animation: blink 1s infinite alternate;
+      display: none;
+    }
+    @keyframes blink {
+      from { opacity: 1; }
+      to   { opacity: 0.2; }
+    }
+    #chartContainer {
+      width: 90%;
+      max-width: 800px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+  </style>
+</head>
+<body>
+  <h1>ElderCare Monitoring Dashboard</h1>
+
+  <div class="cards">
+    <div class="card">
+      <h2>Temperature</h2>
+      <p id="temp">--</p>
+    </div>
+    <div class="card">
+      <h2>Bed Occupancy</h2>
+      <p id="bed">--</p>
+    </div>
+    <div class="card">
+      <h2>Critical Alarm</h2>
+      <div class="circle" id="criticalCircle"></div>
+      <p id="criticalText">No Alarm</p>
+    </div>
+    <div class="card">
+      <h2>Help Alarm</h2>
+      <div class="circle" id="helpCircle"></div>
+      <p id="helpText">No Alarm</p>
+    </div>
+  </div>
+
+  <div id="chartContainer">
+    <h2>Temperature History</h2>
+    <canvas id="tempChart"></canvas>
+  </div>
+
+  <script>
+    // setup chart
+    const ctx = document.getElementById('tempChart').getContext('2d');
+    const tempData = {
+      labels: [],
+      datasets: [{
+        label: 'Temperature (°C)',
+        data: [],
+        borderColor: 'rgba(42, 101, 146, 1)',
+        backgroundColor: 'rgba(42, 101, 146, 0.2)',
+        fill: true,
+        tension: 0.2,
+        pointRadius: 3
+      }]
+    };
+    const tempChart = new Chart(ctx, {
+      type: 'line',
+      data: tempData,
+      options: {
+        responsive: true,
+        scales: {
+          x: { title: { display: true, text: 'Time' } },
+          y: { title: { display: true, text: 'Temperature (°C)' }, suggestedMin: 30, suggestedMax: 42 }
+        }
+      }
+    });
+
+    async function fetchData() {
+      try {
+        const res = await fetch('/data');
+        const data = await res.json();
+
+        // update cards
+        document.getElementById("temp").innerText = data.temp + " °C";
+        document.getElementById("bed").innerText = data.occupied ? "Occupied" : "Unoccupied";
+
+        if (data.critical) {
+          document.getElementById("criticalCircle").style.display = "block";
+          document.getElementById("criticalText").innerText = "Critical!";
+        } else {
+          document.getElementById("criticalCircle").style.display = "none";
+          document.getElementById("criticalText").innerText = "No Alarm";
+        }
+
+        if (data.help) {
+          document.getElementById("helpCircle").style.display = "block";
+          document.getElementById("helpText").innerText = "Help Needed!";
+        } else {
+          document.getElementById("helpCircle").style.display = "none";
+          document.getElementById("helpText").innerText = "No Alarm";
+        }
+
+        // update chart
+        const now = new Date().toLocaleTimeString();
+        tempChart.data.labels.push(now);
+        tempChart.data.datasets[0].data.push(data.temp);
+        if (tempChart.data.labels.length > 20) { // keep last 20 points
+          tempChart.data.labels.shift();
+          tempChart.data.datasets[0].data.shift();
+        }
+        tempChart.update();
+
+      } catch (e) {
+        console.log("Error fetching data:", e);
+      }
+    }
+
+    setInterval(fetchData, 1000);
+  </script>
+</body>
+</html>

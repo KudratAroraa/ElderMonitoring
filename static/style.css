@@ -1,0 +1,53 @@
+body {
+  background: #0f1115;
+  color: #e5e7eb;
+}
+
+.card {
+  background: #171a21;
+  border: 1px solid #232838;
+  border-radius: 12px;
+}
+
+.shadow-soft {
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+
+/* Circle indicators */
+.circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  margin-top: 10px;
+}
+
+.gray {
+  background-color: #555;
+}
+
+.green {
+  background-color: #28a745;
+}
+
+.yellow {
+  background-color: #ffc107;
+}
+
+.red {
+  background-color: #dc3545;
+}
+
+.blue {
+  background-color: #0d6efd;
+}
+
+/* blinking effect */
+.blink {
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0% { opacity: 1; }
+  50% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
